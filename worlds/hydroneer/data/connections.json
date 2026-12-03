@@ -1,0 +1,59 @@
+[
+  {
+    "from": "Menu",
+    "to": "Ores",
+    "condition": {}
+  },
+  {
+    "from": "Menu",
+    "to": "Gems",
+    "condition": {}
+  },
+  {
+    "from": "Menu",
+    "to": "Crafting",
+    "condition": {}
+  },
+  {
+    "from": "Menu",
+    "to": "Quests",
+    "condition": {}
+  },
+  {
+    "from": "Menu",
+    "to": "King's Quest - Entrance",
+    "condition": {}
+  },
+  {
+    "from": "King's Quest - Entrance",
+    "to": "King's Quest - First Floor",
+    "condition": {
+      "Crucible": 1,
+      "Casting Mold": 1,
+      "Anvil": 1,
+      "Blacksmithing Hammer": 1,
+      "Scale": 1
+    }
+  },
+  {
+    "from": "King's Quest - First Floor",
+    "to": "King's Quest - Stairs",
+    "condition": {
+      "Veggies Dicer Hook": 1,
+      "Conveyor (Straight)": 1,
+      "Cooking Pot": 1,
+      "Empty Soup Bowl": 1,
+      "Plant Pot": 1,
+      "Seed Box": 1,
+      "Drill (Cloutium)": 1,
+      "Harvester (Cloutium)": 1
+    }
+  },
+  {
+    "from": "King's Quest - Stairs",
+    "to": "King's Quest - Top Floor",
+    "condition": {
+      "Fishing Pole Tier 6": 1
+    }
+  }
+]
