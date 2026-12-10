@@ -2,12 +2,12 @@ from BaseClasses import CollectionState
 from test.bases import WorldTestBase
 from typing import TYPE_CHECKING
 
-class ClairObscurTestBase(WorldTestBase):
+class HydroneerTestBase(WorldTestBase):
     """
     Shared base for every preset test
     """
 
-    game = "Clair Obscur Expedition 33"
+    game = "Hydroneer"
     player = 1
 
     def empty_state(self) -> CollectionState:
@@ -37,6 +37,6 @@ class ClairObscurTestBase(WorldTestBase):
 
 
 if TYPE_CHECKING:
-    MixinBase = ClairObscurTestBase
+    MixinBase = HydroneerTestBase
 else:
     MixinBase = object

@@ -5,45 +5,32 @@ import settings
 from BaseClasses import Tutorial, Location
 from Options import OptionError
 from worlds.AutoWorld import WebWorld, World
-from .const import BASE_OFFSET, MAX_GEAR_LEVEL, GOAL_REGIONS, GOAL_LEVEL_CAPS
+from .const import BASE_OFFSET,GOAL_REGIONS
 from .game_data import data
-from .items import create_item_name_to_ap_id, ClairObscurItem, offset_item_value, \
+from .items import create_item_name_to_ap_id, HydroneerItem, offset_item_value, \
     create_item_groups, reverse_offset_item_value
 from .locations import create_location_name_to_ap_id, create_location_groups, create_locations
-from .options import OPTIONS_GROUP, ClairObscurOptions, ChromaPackType, MaxEquipLevel, GearScaling, Goal, \
-    ExcludeEndgameLocations, CONSUMABLE_ITEMS, DEFAULT_CONSUMABLE_AMOUNT, ConsumableRollType, DEFAULT_FILLER_WEIGHTS, \
-    FILLER_ITEMS, DEFAULT_FILLER_SEQUENCE
+from .options import OPTIONS_GROUP, HydroneerOptions,Goal, \
+ CONSUMABLE_ITEMS, DEFAULT_CONSUMABLE_AMOUNT, DEFAULT_FILLER_WEIGHTS, \
+ FILLER_ITEMS, DEFAULT_FILLER_SEQUENCE
 from .regions import create_regions, connect_regions
 from .rules import set_rules
 
 # How many of each item to generate. Anything not here is added only once
 ITEM_AMOUNTS = {
-    "Progressive Rock": 5,
-    "Rock Crystal": 3,
-    "Lost Gestral": 9,
 
-    "Shape of Health": 2,
-    "Shape of Life": 2,
-    "Shape of Energy": 2,
-    "Healing Tint Shard": 10,
-    "Energy Tint Shard": 10,
-    "Revive Tint Shard": 10,
-    "Chroma Elixir Shard": 4,
-
-    # Only 15 are possible to get in a normal playthrough (Thank You Update added 5)
-    "Perfect Chroma Catalyst": 15
 }
 
-class WebClairObscur(WebWorld):
+class WebHydroneer(WebWorld):
     """
-    Webhost for Clair Obscur Expedition 33.
+    Webhost for Hydroneer.
     """
 
     theme = "stone"
 
     setup = Tutorial(
         "Multiworld Setup Guide",
-        "Setup guide for Clair Obscur Expedition 33.",
+        "Setup guide for Hydroneer.",
         "English",
         "setup_en.md",
         "setup/en",
@@ -53,22 +40,22 @@ class WebClairObscur(WebWorld):
     tutorials = [setup]
     option_groups = OPTIONS_GROUP
 
-class ClairObscurSettings(settings.Group):
+class HydroneerSettings(settings.Group):
     """
-    Host side settings for Clair Obscur Expedition 33, nothing is needed here
+    Host side settings for Hydroneer, nothing is needed here
     """
 
-class ClairObscurWorld(World):
-    game = "Clair Obscur Expedition 33"
-    web = WebClairObscur()
+class HydroneerWorld(World):
+    game = "Hydroneer"
+    web = WebHydroneer()
     topology_present = True
 
-    item_pool: list[ClairObscurItem]
+    item_pool: list[HydroneerItem]
     filler_sequence: list[str] = DEFAULT_FILLER_SEQUENCE
     consumables_amounts: dict[str, tuple[int, int]]
 
-    options_dataclass = ClairObscurOptions
-    options: ClairObscurOptions
+    options_dataclass = HydroneerOptions
+    options: HydroneerOptions
 
     allow_surplus_items = True
 
@@ -80,19 +67,15 @@ class ClairObscurWorld(World):
 
     required_client_version = (0, 6, 3)
 
-    settings: ClassVar[ClairObscurSettings]
-    highest_location_level = MAX_GEAR_LEVEL
+    settings: ClassVar[HydroneerSettings]
 
     @staticmethod
-    def convert_pictos(pictos_level: int) -> int:
-        # Converts a pictos level into how many pictos are needed to reach it with scale by order received
-        return ceil((pictos_level - 1) * 5.8)
 
     def sphere_ordered_locations(self) -> list[Location]:
         """
         Every filled location of the multiworld in sphere order
         """
-        order = getattr(self.multiworld, "clair_obscur_sphere_order", None)
+        order = getattr(self.multiworld, "hydroneer_sphere_order", None)
         if order is None:
             order = [location for sphere in self.multiworld.get_spheres() for location in sphere]
             self.multiworld.sphere_ordered_locations = order
@@ -100,12 +83,6 @@ class ClairObscurWorld(World):
         return order
 
     def generate_early(self) -> None:
-        if self.options.max_chroma_pack < self.options.min_chroma_pack:
-            self.options.max_chroma_pack.value = self.options.min_chroma_pack.value
-
-        if self.options.max_price_shop < self.options.min_price_shop:
-            self.options.max_price_shop.value = self.options.min_price_shop.value
-
         self.consumables_amounts: dict[str, tuple[int, int]] = {}
         for name in sorted(CONSUMABLE_ITEMS):
             low = self.options.consumable_min.value.get(name, DEFAULT_CONSUMABLE_AMOUNT)
@@ -117,17 +94,17 @@ class ClairObscurWorld(World):
 
         self.filler_sequence = [name for name in sorted(weights) for _ in range(weights[name])]
         if not self.filler_sequence:
-            raise OptionError("Clair Obscur Expedition 33: every filler weight is 0, at least one has to "
+            raise OptionError("Hydroneer: every filler weight is 0, at least one has to "
                               "be above it to fill the item pool")
 
         # Guard is goal.value is empty (one at random)
         if not self.options.goal.value:
             self.options.goal.value = {self.random.choice(sorted(GOAL_REGIONS))}
 
-        self.highest_location_level = MAX_GEAR_LEVEL
-        if self.options.exclude_endgame_locations != ExcludeEndgameLocations.option_included:
-            self.highest_location_level = max(GOAL_LEVEL_CAPS.get(name, MAX_GEAR_LEVEL)
-                                              for name in self.options.goal.value)
+        #self.highest_location_level = MAX_GEAR_LEVEL
+        #if self.options.exclude_endgame_locations != ExcludeEndgameLocations.option_included:
+        #    self.highest_location_level = max(GOAL_LEVEL_CAPS.get(name, MAX_GEAR_LEVEL)
+        #                                      for name in self.options.goal.value)
 
     def create_items(self) -> None:
         self.item_pool = []
@@ -161,7 +138,7 @@ class ClairObscurWorld(World):
         remaining_items_to_generate = free_locations - len(self.item_pool)
 
         if remaining_items_to_generate < 0:
-            raise OptionError(f"Clair Obscur Expedition 33: the item pool holds {len(self.item_pool)} items but only "
+            raise OptionError(f"Hydroneer: the item pool holds {len(self.item_pool)} items but only "
                             f"{free_locations} locations are open. Include more locations or pick a further goal"
             )
 
@@ -280,15 +257,15 @@ class ClairObscurWorld(World):
 
         return amounts
 
-    def create_item(self, name: str) -> ClairObscurItem:
+    def create_item(self, name: str) -> HydroneerItem:
         return self.create_item_by_id(reverse_offset_item_value(self.item_name_to_id[name]))
 
-    def create_item_by_id(self, item_id: int) -> ClairObscurItem:
+    def create_item_by_id(self, item_id: int) -> HydroneerItem:
         item_data = data.items[item_id]
 
-        return ClairObscurItem(item_data.name, item_data.classification, offset_item_value(item_id), self.player)
+        return HydroneerItem(item_data.name, item_data.classification, offset_item_value(item_id), self.player)
 
-    def get_pre_fill_items(self) -> list[ClairObscurItem]:
+    def get_pre_fill_items(self) -> list[HydroneerItem]:
         return [self.create_item(self.get_filler_item_name())]
 
     def get_filler_item_name(self) -> str:

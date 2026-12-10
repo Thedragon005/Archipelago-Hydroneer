@@ -1,8 +1,8 @@
-from . import ClairObscurTestBase
+from . import HydroneerTestBase
 from ..game_data import data
 
 
-class TestDataDrivenConditions(ClairObscurTestBase):
+class TestDataDrivenConditions(HydroneerTestBase):
     options = {
         "goal": "simon",
         "exclude_endgame_locations": "included",
@@ -42,7 +42,7 @@ class TestDataDrivenConditions(ClairObscurTestBase):
                                      f"{location_name} opens without {item_name}")
 
 
-class TestPictoGating(ClairObscurTestBase):
+class TestPictoGating(HydroneerTestBase):
     options = {"goal": "simon", "exclude_endgame_locations": "included"}
 
     def test_convert_pictos_formula(self) -> None:
@@ -81,7 +81,7 @@ class TestPictoGating(ClairObscurTestBase):
                                     f"{entrance.name} stays shut with {required} pictos")
 
 
-class TestCharacterRules(ClairObscurTestBase):
+class TestCharacterRules(HydroneerTestBase):
     options = {"char_shuffle": True, "starting_char": "gustave", "goal": "simon",
                "exclude_endgame_locations": "included"}
 
@@ -125,7 +125,7 @@ class TestCharacterRules(ClairObscurTestBase):
                 self.assertFalse(entrance.access_rule(state))
 
 
-class TestAreaLogicNormal(ClairObscurTestBase):
+class TestAreaLogicNormal(HydroneerTestBase):
     options = {"area_logic": "normal", "goal": "simon", "exclude_endgame_locations": "included"}
 
     def test_first_crossing_needs_every_act_one_area(self) -> None:
@@ -136,14 +136,14 @@ class TestAreaLogicNormal(ClairObscurTestBase):
                 self.assertFalse(entrance.access_rule(self.state_without(area)))
 
 
-class TestAreaLogicHardIsLooser(ClairObscurTestBase):
+class TestAreaLogicHardIsLooser(HydroneerTestBase):
     options = {"area_logic": "hard", "goal": "simon", "exclude_endgame_locations": "included"}
 
     def test_first_crossing_needs_only_half_the_areas(self) -> None:
         entrance = self.multiworld.get_entrance("WM: First Continent South -> WM: South Sea", self.player)
         self.assertTrue(entrance.access_rule(self.state_without("Area - Flying Waters")))
 
-class TestGoalAll(ClairObscurTestBase):
+class TestGoalAll(HydroneerTestBase):
     options = {"goal": ["paintress", "clea"], "goal_requirement": "all",
                "exclude_endgame_locations": "excluded"}
 
@@ -155,7 +155,7 @@ class TestGoalAll(ClairObscurTestBase):
         self.assertEqual(28, self.world.highest_location_level)
 
 
-class TestGoalAny(ClairObscurTestBase):
+class TestGoalAny(HydroneerTestBase):
     options = {"goal": ["paintress", "clea"], "goal_requirement": "any",
                "exclude_endgame_locations": "included"}
 
@@ -164,7 +164,7 @@ class TestGoalAny(ClairObscurTestBase):
         self.assertTrue(self.multiworld.completion_condition[self.player](state))
 
 
-class TestGoalEmptyRollsOne(ClairObscurTestBase):
+class TestGoalEmptyRollsOne(HydroneerTestBase):
     options = {"goal": []}
 
     def test_a_goal_was_picked(self) -> None:

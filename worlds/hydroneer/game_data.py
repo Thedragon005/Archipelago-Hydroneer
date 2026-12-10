@@ -7,41 +7,37 @@ from orjson import orjson
 from BaseClasses import ItemClassification
 
 
-class ClairObscurItemData(NamedTuple):
+class HydroneerItemData(NamedTuple):
     name: str
     item_id: int
     classification: ItemClassification
     type: str
 
-class ClairObscurLocationData(NamedTuple):
+class HydroneerLocationData(NamedTuple):
     name: str
     region: str
-    default_item: str
     condition: dict[str, int]
     type: str
-    pictos_level: int
     multiple: bool
     id: int
 
-class ClairObscurShopData(NamedTuple):
-    name: str
-    region: str
-    has_fight: bool
-    unlock_item: str | None
-    base_id: int
+#class HydroneerShopData(NamedTuple):
+#    name: str
+#    region: str
+#    has_fight: bool
+#    unlock_item: str | None
+#    base_id: int
 
 
-class ClairObscurRegionData:
+class HydroneerRegionData:
     name: str
     locations: list[str]
-    pictos_level: int
 
-    def __init__(self, name: str, pictos: int):
+    def __init__(self, name: str):
         self.name = name
         self.locations = []
-        self.pictos_level = pictos if pictos is not None else 1
 
-class ClairObscurRegionConnection:
+class HydroneerRegionConnection:
     origin_region: str
     destination_region: str
     condition: dict[str, int]
@@ -51,20 +47,20 @@ class ClairObscurRegionConnection:
         self.destination_region = destination
         self.condition = cond if cond is not None else {}
 
-class ClairObscurData:
-    items: dict[int, ClairObscurItemData]
-    locations: dict[str, ClairObscurLocationData]
-    regions: dict[str, ClairObscurRegionData]
-    shops: dict[str, ClairObscurShopData]
-    shops_by_region: dict[str, list[ClairObscurShopData]]
-    connections: list[ClairObscurRegionConnection]
+class HydroneerData:
+    items: dict[int, HydroneerItemData]
+    locations: dict[str, HydroneerLocationData]
+    regions: dict[str, HydroneerRegionData]
+    #shops: dict[str, HydroneerShopData]
+    #shops_by_region: dict[str, list[HydroneerShopData]]
+    connections: list[HydroneerRegionConnection]
 
     def __init__(self) -> None:
         self.items = {}
         self.locations = {}
         self.regions = {}
-        self.shops = {}
-        self.shops_by_region = {}
+        #self.shops = {}
+        #self.shops_by_region = {}
         self.connections = []
 
 
@@ -72,7 +68,7 @@ def load_json_data(data_name: str) -> list[dict[str, Any]]:
     return orjson.loads(pkgutil.get_data(__name__, "data/" + data_name))
 
 
-def populate_data_shops() -> dict[str, ClairObscurShopData]:
+#def populate_data_shops() -> dict[str, HydroneerShopData]:
     shops = {}
     shops_json = load_json_data("shops.json")
     for shop in shops_json:
@@ -82,7 +78,7 @@ def populate_data_shops() -> dict[str, ClairObscurShopData]:
         shop_unlock_item = shop.get("unlock_item")
         base_id = shop.get("base_id")
 
-        new_shop = ClairObscurShopData(
+        new_shop = HydroneerShopData(
             shop_name,
             shop_region,
             shop_has_fight,
@@ -94,34 +90,30 @@ def populate_data_shops() -> dict[str, ClairObscurShopData]:
 
     return shops
 
-
 def _init() -> None:
     data.items = populate_data_items()
     data.locations = populate_data_locations()
     data.regions = populate_data_regions()
     data.connections = populate_data_connections()
-    data.shops = populate_data_shops()
-    data.shops_by_region = group_shops_by_region(data.shops)
+    #data.shops = populate_data_shops()
+    #data.shops_by_region = group_shops_by_region(data.shops)
 
-def populate_data_locations() -> dict[str, ClairObscurLocationData]:
+def populate_data_locations() -> dict[str, HydroneerLocationData]:
     locations = {}
     locations_json = load_json_data("locations.json")
     for location in locations_json:
         location_name: str = location["name"]
         location_condition = location["condition"]
-        pictos = location["pictos_level"] if location.get("pictos_level") else 1
         multiple = location["multiple"] if location.get("multiple") else False
         location_id = location["id"] if location.get("id") else None
         if location_id is None:
             raise RuntimeError("At least one location doesn't have id")
 
-        new_location = ClairObscurLocationData(
+        new_location = HydroneerLocationData(
             location_name,
             location["location"],
-            location["original_item"],
             location_condition,
             location["type"],
-            pictos,
             multiple,
             location_id
         )
@@ -130,7 +122,7 @@ def populate_data_locations() -> dict[str, ClairObscurLocationData]:
 
     return locations
 
-def populate_data_items() -> dict[int, ClairObscurItemData]:
+def populate_data_items() -> dict[int, HydroneerItemData]:
     items = {}
     items_json = load_json_data("items.json")
     item_id = 0
@@ -153,7 +145,7 @@ def populate_data_items() -> dict[int, ClairObscurItemData]:
         else:
             raise ValueError(f"Unknown classification '{item['progressive']}' for {item_name}")
 
-        items[item_id] = ClairObscurItemData(
+        items[item_id] = HydroneerItemData(
             item_name,
             item_id,
             classification,
@@ -164,16 +156,14 @@ def populate_data_items() -> dict[int, ClairObscurItemData]:
 
     return items
 
-def populate_data_regions() -> dict[str, ClairObscurRegionData]:
+def populate_data_regions() -> dict[str, HydroneerRegionData]:
     regions = {}
     claimed_locations = set()
     regions_json = load_json_data("regions.json")
     for region in regions_json:
         region_name = region["region_name"]
-        region_level = region["level"]
-        current_region_data = ClairObscurRegionData(
-            region_name,
-            region_level
+        current_region_data = HydroneerRegionData(
+            region_name
         )
 
         for location_name in region["locations"]:
@@ -189,7 +179,7 @@ def populate_data_regions() -> dict[str, ClairObscurRegionData]:
 
     return regions
 
-def populate_data_connections() -> list[ClairObscurRegionConnection]:
+def populate_data_connections() -> list[HydroneerRegionConnection]:
     region_connections = []
     conns_json = load_json_data("connections.json")
     for conn in conns_json:
@@ -197,7 +187,7 @@ def populate_data_connections() -> list[ClairObscurRegionConnection]:
         conn_to = conn["to"]
         conn_condition = conn["condition"]
 
-        new_connection = ClairObscurRegionConnection(
+        new_connection = HydroneerRegionConnection(
             conn_condition,
             conn_from,
             conn_to
@@ -207,7 +197,7 @@ def populate_data_connections() -> list[ClairObscurRegionConnection]:
 
     return region_connections
 
-def group_shops_by_region(shops: dict[str, ClairObscurShopData]) -> dict[str, list[ClairObscurShopData]]:
+#def group_shops_by_region(shops: dict[str, HydroneerShopData]) -> dict[str, list[HydroneerShopData]]:
     """
     Group the shops by the region where is the shop
 
@@ -223,5 +213,5 @@ def group_shops_by_region(shops: dict[str, ClairObscurShopData]) -> dict[str, li
 
     return dict(by_region)
 
-data = ClairObscurData()
+data = HydroneerData()
 _init()

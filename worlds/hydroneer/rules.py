@@ -1,4 +1,4 @@
-from worlds.generic.Rules import add_rule, set_rule
+from worlds.generic.Rules import add_rule
 
 FARMING_KIT = [
     "Empty Soup Bowl",
@@ -9,41 +9,67 @@ FARMING_KIT = [
     "Cooking Pot",
 ]
 
+CORESTONE_BASIC_MINING = [
+    "Drill (Corestone)",
+    "Harvester (Corestone)",
+]
+
+T3_MINING_ITEMS = [
+    "Drill (Corestone)",
+    "Harvester (Corestone)",
+    "Water Filter",
+    "Conveyor (Straight)",
+    "Logic Spanner Hurler",
+    "Logic Durability Reader",
+    "Logic Flip Hook",
+    "Logic Straight Cable",
+    "Logic Elbow Cable",
+    "Repair Toolkit",
+]
+
+LOGIC_AUTOMATION_ITEMS = [
+    "Logic Counter",
+    "Logic Dual Equals",
+    "Logic Repeater",
+]
+
+
+# --- Item / Tier Helper Predicates ---
 
 def has_farming_kit(state, player: int) -> bool:
     return state.has_all(FARMING_KIT, player)
 
 
-def has_t1_water(state, player):
+def has_t1_water(state, player: int) -> bool:
     return (
         state.has_any(["Water Intake (Forged Iron)", "Water Intake (Cloutium)", "Water Intake (Corestone)"], player)
         and state.has_any(["Pipe (Forged Iron)", "Pipe (Cloutium)", "Pipe (Corestone)"], player)
     )
 
 
-def has_t2_water(state, player):
+def has_t2_water(state, player: int) -> bool:
     return (
         state.has_any(["Water Intake (Cloutium)", "Water Intake (Corestone)"], player)
         and state.has_any(["Pipe (Cloutium)", "Pipe (Corestone)"], player)
     )
 
 
-def has_t3_water(state, player):
+def has_t3_water(state, player: int) -> bool:
     return (
         state.has("Water Intake (Corestone)", player)
         and state.has("Pipe (Corestone)", player)
     )
 
 
-def has_repair(state, player):
+def has_repair(state, player: int) -> bool:
     return state.has_any(["Repair Toolkit", "Spanner"], player)
 
 
-def has_conveyor_turn(state, player):
+def has_conveyor_turn(state, player: int) -> bool:
     return state.has_any(["Conveyor (Left)", "Conveyor (Right)"], player)
 
 
-def has_t1_mining(state, player):
+def has_t1_mining(state, player: int) -> bool:
     return (
         state.has_all(["Drill (Forged Iron)", "Harvester (Forged Iron)"], player)
         and has_t1_water(state, player)
@@ -51,7 +77,7 @@ def has_t1_mining(state, player):
     )
 
 
-def has_t2_mining(state, player):
+def has_t2_mining(state, player: int) -> bool:
     return (
         state.has_all(["Drill (Cloutium)", "Harvester (Cloutium)"], player)
         and has_t2_water(state, player)
@@ -59,26 +85,44 @@ def has_t2_mining(state, player):
     )
 
 
-def has_t3_mining(state, player):
+def has_t3_mining(state, player: int) -> bool:
     return (
-        state.has_all([
-            "Drill (Corestone)",
-            "Harvester (Corestone)",
-            "Water Filter",
-            "Conveyor (Straight)",
-            "Logic Spanner Hurler",
-            "Logic Durability Reader",
-            "Logic Flip Hook",
-            "Logic Straight Cable",
-            "Logic Elbow Cable",
-            "Repair Toolkit",
-        ], player)
+        state.has_all(T3_MINING_ITEMS, player)
         and has_t3_water(state, player)
         and has_conveyor_turn(state, player)
     )
 
 
-def set_rules(world, player):
+def has_corestone_drill_and_t3_water(state, player: int) -> bool:
+    return (
+        state.has_all(CORESTONE_BASIC_MINING, player)
+        and has_t3_water(state, player)
+        and has_repair(state, player)
+    )
+
+
+def has_automated_farming(state, player: int) -> bool:
+    return (
+        has_farming_kit(state, player)
+        and has_t1_water(state, player)
+        and has_conveyor_turn(state, player)
+        and state.has_any(LOGIC_AUTOMATION_ITEMS, player)
+    )
+
+
+def has_smelting_or_t1(state, player: int) -> bool:
+    return state.has_any(["Smelter", "Furnace"], player) or has_t1_mining(state, player)
+
+
+# --- Rule Group Application ---
+
+def apply_rule_group(world, player: int, location_names: list[str], predicate) -> None:
+    """Attach the same requirement predicate to a group of location names."""
+    for loc_name in location_names:
+        add_rule(world.get_location(loc_name), lambda state, pred=predicate: pred(state, player))
+
+
+def build_resource_groups() -> dict[str, list[str]]:
     resources = [
         ("Iron", "Harvest", [(1, 100, "manual"), (101, 450, "t1"), (451, 750, "t2"), (751, 1000, "t3")]),
         ("Gold", "Harvest", [(1, 80, "manual"), (81, 400, "t1"), (401, 700, "t2"), (701, 1000, "t3")]),
@@ -91,7 +135,7 @@ def set_rules(world, player):
         ("Onyx", "Cut", [(1, 200, "t2"), (201, 1000, "t3")]),
     ]
 
-    # 1. Ores & Gems Rules
+    groups: dict[str, list[str]] = {"t1": [], "t2": [], "t3": []}
     for res_name, action, ranges in resources:
         for step in range(10, 1001, 10):
             tier = "manual"
@@ -99,78 +143,96 @@ def set_rules(world, player):
                 if start <= step <= end:
                     tier = t
                     break
-            loc = world.get_location(f"{action} {step} {res_name}")
-            if tier == "t1":
-                add_rule(loc, lambda state: has_t1_mining(state, player))
-            elif tier == "t2":
-                add_rule(loc, lambda state: has_t2_mining(state, player))
-            elif tier == "t3":
-                add_rule(loc, lambda state: has_t3_mining(state, player))
+            if tier in groups:
+                groups[tier].append(f"{action} {step} {res_name}")
+    return groups
 
-    # 2. Crafting (Sell) Rules
+
+def build_crafting_groups() -> dict[str, list[str]]:
     craft_items = ["Axe", "Dagger", "Necklace", "Ring", "Sword"]
+    groups: dict[str, list[str]] = {
+        "t1_mining": [],
+        "t2_mining": [],
+        "corestone_t3_water": [],
+        "t3_mining": [],
+        "scrap": [],
+    }
+
     for metal in ["Iron", "Gold"]:
         for c_item in craft_items:
             for qty in [25, 50]:
-                add_rule(world.get_location(f"Sell {qty} {metal} {c_item}"), lambda state: has_t1_mining(state, player))
+                groups["t1_mining"].append(f"Sell {qty} {metal} {c_item}")
 
     for c_item in craft_items:
-        add_rule(world.get_location(f"Sell 1 Cloutium {c_item}"), lambda state: has_t1_mining(state, player))
-        add_rule(world.get_location(f"Sell 5 Cloutium {c_item}"), lambda state: has_t1_mining(state, player))
+        for qty in [1, 5]:
+            groups["t1_mining"].append(f"Sell {qty} Cloutium {c_item}")
         for qty in [10, 25, 50]:
-            add_rule(world.get_location(f"Sell {qty} Cloutium {c_item}"), lambda state: has_t2_mining(state, player))
+            groups["t2_mining"].append(f"Sell {qty} Cloutium {c_item}")
 
-        add_rule(world.get_location(f"Sell 1 Corestone {c_item}"), lambda state: has_t2_mining(state, player))
-        add_rule(world.get_location(f"Sell 5 Corestone {c_item}"), lambda state: has_t2_mining(state, player))
+        for qty in [1, 5]:
+            groups["t2_mining"].append(f"Sell {qty} Corestone {c_item}")
         for qty in [10, 25]:
-            add_rule(
-                world.get_location(f"Sell {qty} Corestone {c_item}"),
-                lambda state: state.has_all(["Drill (Corestone)", "Harvester (Corestone)"], player)
-                and has_t3_water(state, player)
-                and has_repair(state, player)
-            )
-        add_rule(world.get_location(f"Sell 50 Corestone {c_item}"), lambda state: has_t3_mining(state, player))
+            groups["corestone_t3_water"].append(f"Sell {qty} Corestone {c_item}")
+        groups["t3_mining"].append(f"Sell 50 Corestone {c_item}")
 
         for qty in [1, 5, 10, 25, 50]:
-            add_rule(
-                world.get_location(f"Sell {qty} Scrap {c_item}"),
-                lambda state: state.has_any(["Smelter", "Furnace"], player) or has_t1_mining(state, player)
-            )
+            groups["scrap"].append(f"Sell {qty} Scrap {c_item}")
 
-    # 3. Guild Quest Rules
-    for qty in [1, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50]:
-        add_rule(
-            world.get_location(f"Complete {qty} Farming Quest(s)"),
-            lambda state: has_farming_kit(state, player)
-        )
+    return groups
 
-    for qty in range(15, 31, 5):
-        add_rule(world.get_location(f"Complete {qty} Prospecting Quest(s)"), lambda state: has_t1_mining(state, player))
-        add_rule(world.get_location(f"Complete {qty} Farming Quest(s)"), lambda state: has_t1_water(state, player))
-        add_rule(world.get_location(f"Complete {qty} Crafting Quest(s)"), lambda state: has_t1_mining(state, player))
 
-    for qty in range(35, 51, 5):
-        add_rule(world.get_location(f"Complete {qty} Prospecting Quest(s)"), lambda state: has_t2_mining(state, player))
-        add_rule(
-            world.get_location(f"Complete {qty} Farming Quest(s)"),
-            lambda state: has_t1_water(state, player)
-            and has_conveyor_turn(state, player)
-            and state.has_any(["Logic Counter", "Logic Dual Equals", "Logic Repeater"], player)
-        )
-        add_rule(world.get_location(f"Complete {qty} Crafting Quest(s)"), lambda state: has_t2_mining(state, player))
+def build_guild_quest_groups() -> dict[str, list[str]]:
+    all_farming_qtys = [1, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50]
+    mid_qtys = range(15, 31, 5)
+    high_qtys = range(35, 51, 5)
 
-    # 4. King's Quest Rules
-    add_rule(
-        world.get_location("Stage 2: The Royal Stew"),
-        lambda state: has_farming_kit(state, player)
-        and has_t1_water(state, player)
-        and has_conveyor_turn(state, player)
-        and state.has_any(["Logic Counter", "Logic Dual Equals", "Logic Repeater"], player)
-    )
-    add_rule(world.get_location("Stage 3: The Ceremonial Sword"), lambda state: has_t2_mining(state, player))
-    add_rule(
-        world.get_location("Stage 5: The Cloutium Ring"),
-        lambda state: state.has_all(["Drill (Corestone)", "Harvester (Corestone)"], player)
-        and has_t3_water(state, player)
-        and has_repair(state, player)
-    )
+    return {
+        "farming_kit": [f"Complete {qty} Farming Quest(s)" for qty in all_farming_qtys],
+        "t1_mining": [
+            *(f"Complete {qty} Prospecting Quest(s)" for qty in mid_qtys),
+            *(f"Complete {qty} Crafting Quest(s)" for qty in mid_qtys),
+        ],
+        "t1_water": [f"Complete {qty} Farming Quest(s)" for qty in mid_qtys],
+        "t2_mining": [
+            *(f"Complete {qty} Prospecting Quest(s)" for qty in high_qtys),
+            *(f"Complete {qty} Crafting Quest(s)" for qty in high_qtys),
+        ],
+        "automated_farming": [f"Complete {qty} Farming Quest(s)" for qty in high_qtys],
+    }
+
+
+def set_rules(world, player: int) -> None:
+    res_groups = build_resource_groups()
+    craft_groups = build_crafting_groups()
+    guild_groups = build_guild_quest_groups()
+
+    # Map each logical rule group to its requirement predicate.
+    # Edit a group's predicate here to change requirements across all matching locations.
+    rule_groups = [
+        # 1. Ores & Gems
+        (res_groups["t1"], has_t1_mining),
+        (res_groups["t2"], has_t2_mining),
+        (res_groups["t3"], has_t3_mining),
+
+        # 2. Crafting (Sell)
+        (craft_groups["t1_mining"], has_t1_mining),
+        (craft_groups["t2_mining"], has_t2_mining),
+        (craft_groups["corestone_t3_water"], has_corestone_drill_and_t3_water),
+        (craft_groups["t3_mining"], has_t3_mining),
+        (craft_groups["scrap"], has_smelting_or_t1),
+
+        # 3. Guild Quests
+        (guild_groups["farming_kit"], has_farming_kit),
+        (guild_groups["t1_mining"], has_t1_mining),
+        (guild_groups["t1_water"], has_t1_water),
+        (guild_groups["t2_mining"], has_t2_mining),
+        (guild_groups["automated_farming"], has_automated_farming),
+
+        # 4. King's Quests
+        (["Stage 2: The Royal Stew"], has_automated_farming),
+        (["Stage 3: The Ceremonial Sword"], has_t2_mining),
+        (["Stage 5: The Cloutium Ring"], has_corestone_drill_and_t3_water),
+    ]
+
+    for locations, predicate in rule_groups:
+        apply_rule_group(world, player, locations, predicate)

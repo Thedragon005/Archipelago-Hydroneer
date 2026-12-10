@@ -1,18 +1,18 @@
 """
 Basically just test some presets if every item is accessible and goal reachable
 """
-from . import ClairObscurTestBase
+from . import HydroneerTestBase
 
 
-class TestGoalPaintress(ClairObscurTestBase):
+class TestGoalPaintress(HydroneerTestBase):
     options = {"goal": "paintress"}
 
 
-class TestGoalClea(ClairObscurTestBase):
+class TestGoalClea(HydroneerTestBase):
     options = {"goal": "clea"}
 
 
-class TestGoalSimonEverythingIncluded(ClairObscurTestBase):
+class TestGoalSimonEverythingIncluded(HydroneerTestBase):
     options = {
         "goal": "simon",
         "exclude_endgame_locations": "included",
@@ -21,7 +21,7 @@ class TestGoalSimonEverythingIncluded(ClairObscurTestBase):
     }
 
 
-class TestFillerExclusionMode(ClairObscurTestBase):
+class TestFillerExclusionMode(HydroneerTestBase):
     options = {
         "exclude_endgame_locations": "filler",
         "exclude_endless_tower": "filler",
@@ -29,7 +29,7 @@ class TestFillerExclusionMode(ClairObscurTestBase):
     }
 
 
-class TestFullShuffle(ClairObscurTestBase):
+class TestFullShuffle(HydroneerTestBase):
     options = {
         "char_shuffle": True,
         "starting_char": "maelle",
@@ -38,15 +38,15 @@ class TestFullShuffle(ClairObscurTestBase):
     }
 
 
-class TestNoShopsanity(ClairObscurTestBase):
+class TestNoShopsanity(HydroneerTestBase):
     options = {"shopsanity": False}
 
 
-class TestShopsWithoutFightingMerchant(ClairObscurTestBase):
+class TestShopsWithoutFightingMerchant(HydroneerTestBase):
     options = {"shopsanity": True, "fighting_merchant": False}
 
 
-class TestShopsMinimalSlots(ClairObscurTestBase):
+class TestShopsMinimalSlots(HydroneerTestBase):
     options = {
         "goal": "paintress",
         "shopsanity": True,
@@ -55,25 +55,25 @@ class TestShopsMinimalSlots(ClairObscurTestBase):
     }
 
 
-class TestSpherePlacementScaling(ClairObscurTestBase):
+class TestSpherePlacementScaling(HydroneerTestBase):
     options = {"gear_scaling": "sphere_placement"}
 
 
-class TestBalancedRandomScaling(ClairObscurTestBase):
+class TestBalancedRandomScaling(HydroneerTestBase):
     options = {"gear_scaling": "balanced_random"}
 
 
-class TestAreaLogicHard(ClairObscurTestBase):
+class TestAreaLogicHard(HydroneerTestBase):
     options = {"area_logic": "hard"}
 
 
-class TestAreaLogicNone(ClairObscurTestBase):
+class TestAreaLogicNone(HydroneerTestBase):
     options = {"area_logic": "no_logic"}
 
 
-class TestTrapsEverywhere(ClairObscurTestBase):
+class TestTrapsEverywhere(HydroneerTestBase):
     options = {"trap_chance": 100}
 
 
-class TestCustomMaxEquipLevel(ClairObscurTestBase):
+class TestCustomMaxEquipLevel(HydroneerTestBase):
     options = {"max_equip_level": "custom", "custom_max_equip_level": 12}

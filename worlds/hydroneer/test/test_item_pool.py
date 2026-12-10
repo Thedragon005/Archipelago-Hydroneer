@@ -1,4 +1,4 @@
-from . import ClairObscurTestBase, MixinBase
+from . import HydroneerTestBase, MixinBase
 from ..game_data import data
 
 
@@ -16,7 +16,7 @@ class PoolAssertions(MixinBase):
         self.assertEqual([], [name for name in self.pool_names() if name in journals])
 
 
-class TestDefaultPool(PoolAssertions, ClairObscurTestBase):
+class TestDefaultPool(PoolAssertions, HydroneerTestBase):
     options = {"goal": "curator"}
 
     def test_fixed_quantities(self) -> None:
@@ -38,7 +38,7 @@ class TestDefaultPool(PoolAssertions, ClairObscurTestBase):
     def test_filler_names_get_copies_on_top_of_their_base_one(self) -> None:
         self.assertGreater(self.pool_names().count("Chroma Pack"), 1)
 
-class TestGestralsOff(PoolAssertions, ClairObscurTestBase):
+class TestGestralsOff(PoolAssertions, HydroneerTestBase):
     options = {"gestral_shuffle": False}
 
     def test_no_gestral_item_and_no_gestral_location(self) -> None:
@@ -49,14 +49,14 @@ class TestGestralsOff(PoolAssertions, ClairObscurTestBase):
         self.assertEqual([], gestral_locations)
 
 
-class TestGestralsOn(PoolAssertions, ClairObscurTestBase):
+class TestGestralsOn(PoolAssertions, HydroneerTestBase):
     options = {"gestral_shuffle": True}
 
     def test_nine_gestrals_are_shuffled(self) -> None:
         self.assertEqual(9, self.pool_names().count("Lost Gestral"))
 
 
-class TestTrapsEverywhere(PoolAssertions, ClairObscurTestBase):
+class TestTrapsEverywhere(PoolAssertions, HydroneerTestBase):
     options = {"trap_chance": 100}
 
     def test_every_filler_slot_became_a_trap(self) -> None:
@@ -67,7 +67,7 @@ class TestTrapsEverywhere(PoolAssertions, ClairObscurTestBase):
                 self.assertEqual(1, names.count(filler_name), "base copy only, no filler slot")
 
 
-class TestShopsWithoutFightingMerchant(PoolAssertions, ClairObscurTestBase):
+class TestShopsWithoutFightingMerchant(PoolAssertions, HydroneerTestBase):
     options = {"shopsanity": True, "fighting_merchant": False}
 
     def test_unlocks_leave_the_pool_and_get_locked_on_the_fights(self) -> None:
@@ -83,7 +83,7 @@ class TestShopsWithoutFightingMerchant(PoolAssertions, ClairObscurTestBase):
                 self.assertIn(location.item.name, unlocks)
 
 
-class TestExclusionFillerMode(ClairObscurTestBase):
+class TestExclusionFillerMode(HydroneerTestBase):
     options = {"exclude_superbosses": "filler", "exclude_endless_tower": "filler",
                "exclude_endgame_locations": "included", "goal": "simon"}
 
@@ -96,7 +96,7 @@ class TestExclusionFillerMode(ClairObscurTestBase):
                 location = self.multiworld.get_location(name, self.player)
                 self.assertEqual(LocationProgressType.EXCLUDED, location.progress_type)
 
-class TestFillerWeightsDefault(PoolAssertions, ClairObscurTestBase):
+class TestFillerWeightsDefault(PoolAssertions, HydroneerTestBase):
     options = {"goal": "curator"}
 
     def test_the_rotation_follows_the_default_weights(self) -> None:
@@ -107,7 +107,7 @@ class TestFillerWeightsDefault(PoolAssertions, ClairObscurTestBase):
         self.assertGreater(lumina, catalyst * 3)
 
 
-class TestFillerWeightZeroed(PoolAssertions, ClairObscurTestBase):
+class TestFillerWeightZeroed(PoolAssertions, HydroneerTestBase):
     options = {"filler_weights": {"Chroma Pack": 0}}
 
     def test_a_zeroed_filler_only_keeps_its_base_copy(self) -> None:
@@ -116,7 +116,7 @@ class TestFillerWeightZeroed(PoolAssertions, ClairObscurTestBase):
         self.assertGreater(self.pool_names().count("Colour of Lumina"), 1)
 
 
-class TestFillerWeightPartialOverride(PoolAssertions, ClairObscurTestBase):
+class TestFillerWeightPartialOverride(PoolAssertions, HydroneerTestBase):
     options = {"filler_weights": {"Chroma Catalyst": 50}}
 
     def test_the_other_weights_keep_their_default(self) -> None:
@@ -125,7 +125,7 @@ class TestFillerWeightPartialOverride(PoolAssertions, ClairObscurTestBase):
         self.assertGreater(names.count("Colour of Lumina"), names.count("Polished Chroma Catalyst"))
 
 
-class TestEveryFillerWeightZero(ClairObscurTestBase):
+class TestEveryFillerWeightZero(HydroneerTestBase):
     options = {"filler_weights": {name: 0 for name in
                                   ["Chroma Catalyst", "Polished Chroma Catalyst",
                                    "Resplendent Chroma Catalyst", "Grandiose Chroma Catalyst",

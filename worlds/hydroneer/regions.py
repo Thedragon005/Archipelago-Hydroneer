@@ -5,10 +5,10 @@ from .game_data import data
 from ..generic.Rules import add_rule
 
 if TYPE_CHECKING:
-    from . import ClairObscurWorld
+    from . import HydroneerWorld
 
 
-def create_regions(world: "ClairObscurWorld") -> dict[str, Region]:
+def create_regions(world: "HydroneerWorld") -> dict[str, Region]:
     regions: dict[str, Region] = {}
 
     #Create menu region
@@ -23,7 +23,7 @@ def create_regions(world: "ClairObscurWorld") -> dict[str, Region]:
 
     return regions
 
-def connect_regions(world: "ClairObscurWorld"):
+def connect_regions(world: "HydroneerWorld"):
     player = world.player
 
     for connection in data.connections:
@@ -31,15 +31,8 @@ def connect_regions(world: "ClairObscurWorld"):
         destination = world.multiworld.get_region(connection.destination_region, player)
         entrance = origin.connect(destination)
 
-        #Connection condition: usually area item or rock count, but sometimes barrier breaker or painted power
+        #Connection condition
         if connection.condition:
             for cond in connection.condition.keys():
                 amount = connection.condition[cond]
                 add_rule(entrance, lambda state, con = cond, pl = player, am=amount: state.has(con, pl, am))
-
-        #Pictos amount condition
-        lvl = data.regions[destination.name].pictos_level
-        if lvl > 1:
-            pictos_amount = world.convert_pictos(lvl)
-            add_rule(entrance, lambda state, pl = player, pic = pictos_amount: state.has_group(
-                "Picto", pl, pic))

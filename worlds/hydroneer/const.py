@@ -21,6 +21,7 @@ EXCLUDED_SHOPS = frozenset({""})
 # goal name -> region that has to be reachable to win
 GOAL_REGIONS = {
     "kings_quest": "King's Quest - Top Floor",
+    #"relic_hunt": "Relics",
 }
 
 # A goal that stops before the endgame caps what gear level the pool can hold

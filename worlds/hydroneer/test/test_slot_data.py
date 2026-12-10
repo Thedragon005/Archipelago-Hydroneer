@@ -2,11 +2,11 @@ from typing import Any
 
 from Fill import distribute_items_restrictive
 from worlds.AutoWorld import call_all
-from . import ClairObscurTestBase
+from . import HydroneerTestBase
 from ..game_data import data
 
 
-class SlotDataAssertions(ClairObscurTestBase):
+class SlotDataAssertions(HydroneerTestBase):
     def build_slot_data(self) -> dict:
         distribute_items_restrictive(self.multiworld)
         call_all(self.multiworld, "post_fill")
@@ -18,7 +18,7 @@ class SlotDataAssertions(ClairObscurTestBase):
         self.assertEqual(len(self.world.item_name_groups["Weapon"]), slot_data["totals"]["weapons"])
 
 
-class TestSpherePlacement(SlotDataAssertions, ClairObscurTestBase):
+class TestSpherePlacement(SlotDataAssertions, HydroneerTestBase):
     options = {"gear_scaling": "sphere_placement"}
 
     def test_every_picto_appears_once_in_sphere_order(self) -> None:
@@ -30,7 +30,7 @@ class TestSpherePlacement(SlotDataAssertions, ClairObscurTestBase):
         self.assertEqual(expected, set(picto_ids), "some pictos never made it into the sphere list")
 
 
-class TestBalancedRandom(SlotDataAssertions, ClairObscurTestBase):
+class TestBalancedRandom(SlotDataAssertions, HydroneerTestBase):
     options = {"gear_scaling": "balanced_random"}
 
     def test_lists_are_a_shuffle_of_every_id(self) -> None:
@@ -42,7 +42,7 @@ class TestBalancedRandom(SlotDataAssertions, ClairObscurTestBase):
                 self.assertEqual(len(expected), len(slot_data[key]))
 
 
-class TestOrderReceivedSendsNoList(SlotDataAssertions, ClairObscurTestBase):
+class TestOrderReceivedSendsNoList(SlotDataAssertions, HydroneerTestBase):
     options = {"gear_scaling": "order_received"}
 
     def test_client_side_scaling_sends_nothing(self) -> None:
@@ -51,14 +51,14 @@ class TestOrderReceivedSendsNoList(SlotDataAssertions, ClairObscurTestBase):
         self.assertNotIn("weapons", slot_data)
 
 
-class TestMaxGearLevel(SlotDataAssertions, ClairObscurTestBase):
+class TestMaxGearLevel(SlotDataAssertions, HydroneerTestBase):
     options = {"max_equip_level": "custom", "custom_max_equip_level": 12}
 
     def test_custom_level_is_forwarded(self) -> None:
         self.assertEqual(12, self.build_slot_data()["max_gear_level"])
 
 
-class TestMaxGearLevelFollowsTheGoal(SlotDataAssertions, ClairObscurTestBase):
+class TestMaxGearLevelFollowsTheGoal(SlotDataAssertions, HydroneerTestBase):
     options = {"max_equip_level": "highest_included_location", "goal": "paintress",
                "exclude_endgame_locations": "excluded"}
 
@@ -66,7 +66,7 @@ class TestMaxGearLevelFollowsTheGoal(SlotDataAssertions, ClairObscurTestBase):
         self.assertEqual(15, self.build_slot_data()["max_gear_level"])
 
 
-class TestShopPrices(SlotDataAssertions, ClairObscurTestBase):
+class TestShopPrices(SlotDataAssertions, HydroneerTestBase):
     options = {"shopsanity": True, "location_per_shop": 3, "extra_location_per_shop": 2,
                "min_price_shop": 1000, "max_price_shop": 5000}
 
@@ -83,7 +83,7 @@ class TestShopPrices(SlotDataAssertions, ClairObscurTestBase):
                     self.assertLessEqual(price, 5000)
 
 
-class TestInvertedPriceRange(SlotDataAssertions, ClairObscurTestBase):
+class TestInvertedPriceRange(SlotDataAssertions, HydroneerTestBase):
     options = {"shopsanity": True, "location_per_shop": 2, "extra_location_per_shop": 0,
                "min_price_shop": 5000, "max_price_shop": 1000}
 
@@ -94,7 +94,7 @@ class TestInvertedPriceRange(SlotDataAssertions, ClairObscurTestBase):
                 self.assertEqual([5000] * 2, entry["prices"])
 
 
-class TestChromaFixedRange(SlotDataAssertions, ClairObscurTestBase):
+class TestChromaFixedRange(SlotDataAssertions, HydroneerTestBase):
     options = {"chroma_pack_type": "random_fixed_range", "min_chroma_pack": 1000, "max_chroma_pack": 2000}
 
     def test_a_single_value_is_rolled_and_sent(self) -> None:
@@ -103,13 +103,13 @@ class TestChromaFixedRange(SlotDataAssertions, ClairObscurTestBase):
         self.assertLessEqual(chroma, 2000)
 
 
-class TestChromaClientRange(SlotDataAssertions, ClairObscurTestBase):
+class TestChromaClientRange(SlotDataAssertions, HydroneerTestBase):
     options = {"chroma_pack_type": "random_range", "min_chroma_pack": 1000, "max_chroma_pack": 2000}
 
     def test_the_client_rolls_it_so_nothing_is_sent(self) -> None:
         self.assertNotIn("chroma", self.build_slot_data())
 
-class TestConsumableDefaults(SlotDataAssertions, ClairObscurTestBase):
+class TestConsumableDefaults(SlotDataAssertions, HydroneerTestBase):
     options = {}
 
     def test_untouched_options_give_the_old_amount(self) -> None:
@@ -120,7 +120,7 @@ class TestConsumableDefaults(SlotDataAssertions, ClairObscurTestBase):
                 self.assertEqual([5, 5], [low, high])
 
 
-class TestConsumablePartialOverride(SlotDataAssertions, ClairObscurTestBase):
+class TestConsumablePartialOverride(SlotDataAssertions, HydroneerTestBase):
     options = {
         "consumable_roll_type": "random_range",
         "consumable_min": {"Colour of Lumina": 10},
@@ -133,7 +133,7 @@ class TestConsumablePartialOverride(SlotDataAssertions, ClairObscurTestBase):
         self.assertEqual([5, 5], consumables["Chroma Catalyst"])
 
 
-class TestConsumableInvertedRange(SlotDataAssertions, ClairObscurTestBase):
+class TestConsumableInvertedRange(SlotDataAssertions, HydroneerTestBase):
     options = {
         "consumable_roll_type": "random_range",
         "consumable_min": {"Chroma Catalyst": 20},
@@ -144,7 +144,7 @@ class TestConsumableInvertedRange(SlotDataAssertions, ClairObscurTestBase):
         self.assertEqual([20, 20], self.build_slot_data()["consumables"]["Chroma Catalyst"])
 
 
-class TestConsumableFixedRoll(SlotDataAssertions, ClairObscurTestBase):
+class TestConsumableFixedRoll(SlotDataAssertions, HydroneerTestBase):
     options = {
         "consumable_roll_type": "random_fixed_range",
         "consumable_min": {"Colour of Lumina": 1},
@@ -157,7 +157,7 @@ class TestConsumableFixedRoll(SlotDataAssertions, ClairObscurTestBase):
         self.assertGreaterEqual(low, 1)
         self.assertLessEqual(high, 50)
 
-class TestGoalSlotData(SlotDataAssertions, ClairObscurTestBase):
+class TestGoalSlotData(SlotDataAssertions, HydroneerTestBase):
     options = {"goal": ["simon", "paintress"], "goal_requirement": "any"}
 
     def test_goal_is_a_sorted_list_of_names(self) -> None:
@@ -166,7 +166,7 @@ class TestGoalSlotData(SlotDataAssertions, ClairObscurTestBase):
         self.assertEqual(1, options["goal_requirement"])
 
 
-class TestExclusionSlotData(SlotDataAssertions, ClairObscurTestBase):
+class TestExclusionSlotData(SlotDataAssertions, HydroneerTestBase):
     options = {"exclude_endgame_locations": "included", "exclude_endless_tower": "excluded",
                "exclude_superbosses": "filler"}
 

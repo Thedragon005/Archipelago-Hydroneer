@@ -4,14 +4,14 @@
 
 * [Archipelago 0.6.1+](https://archipelago.gg/tutorial/Archipelago/setup/en)
 * Une version légale de Clair Obscur: Expedition 33 (Steam ou Gamepass) 
-* [La dernière version de clair_obscur.apworld](https://github.com/Demorck/ClairObscur_APWorld/releases) (par @Noeva)
-* [La dernière version du mod](https://github.com/Demorck/ClairObscurArchipelagoRandomizer/releases) (par @Demorck)
+* [La dernière version de clair_obscur.apworld](https://github.com/Demorck/Hydroneer_APWorld/releases) (par @Noeva)
+* [La dernière version du mod](https://github.com/Demorck/HydroneerArchipelagoRandomizer/releases) (par @Demorck)
 
 ## Logiciels recommandés
 
 * [Poptracker](https://poptracker.github.io/)
-  * [La map tracker pour Poptracker](https://github.com/Demorck/ClairObscur-Archipelago-Poptracker/releases) (by @Yezzdia)
-* [Et une mini-map pour COE33](https://www.nexusmods.com/clairobscurexpedition33/mods/383)
+  * [La map tracker pour Poptracker](https://github.com/Demorck/Hydroneer-Archipelago-Poptracker/releases) (by @Yezzdia)
+* [Et une mini-map pour COE33](https://www.nexusmods.com/Hydroneerexpedition33/mods/383)
 
 ## Incompatibilité / Problèmes
 * Randomizer de Nexusmod - Incompatible
@@ -24,7 +24,7 @@
 3. Générez la partie.
 4. Hébergez la partie. Soit localement ou avec le site d'Archipelago.
 5. Téléchargez la bonne version du mod (Steam ou Gamepass) 
-6. Extrayez le à la racine du jeu (directement dans `Expedition 33`). Pour être sûr qu'il est bien extrait au bon endroit, vous devez retrouver 3 fichiers appelés ClairObscurRandomizer.qqch dans `\Sandfall\Content\Paks\LogicMods` et le dossier ue4ss dans `\Sandfall\Binaries\[WinGDK or Win64]`
+6. Extrayez le à la racine du jeu (directement dans `Expedition 33`). Pour être sûr qu'il est bien extrait au bon endroit, vous devez retrouver 3 fichiers appelés HydroneerRandomizer.qqch dans `\Sandfall\Content\Paks\LogicMods` et le dossier ue4ss dans `\Sandfall\Binaries\[WinGDK or Win64]`
 7. **UTILISATEURS DE LINUX**: `WINEDLLOVERRIDES="dwmapi.dll=n,b" %command%` à mettre dans les options de lancements
 7. Profitez !
 
@@ -39,4 +39,4 @@
 4. Créez une nouvelle sauvegarde si vous vous connectez à la salle pour la première fois. Le prologue va être passé, c'est normal.
 
 ## Pour aller plus loin
-- [wiki](https://github.com/Demorck/ClairObscur_APWorld/wiki/)
+- [wiki](https://github.com/Demorck/Hydroneer_APWorld/wiki/)
