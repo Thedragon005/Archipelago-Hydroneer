@@ -3,21 +3,18 @@ from Options import Choice, PerGameCommonOptions, StartInventory, OptionGroup, T
 from worlds.hydroneer.const import GOAL_REGIONS
 
 CONSUMABLE_ITEMS = frozenset({
-    "Chroma Catalyst",
-    "Polished Chroma Catalyst",
-    "Resplendent Chroma Catalyst",
-    "Grandiose Chroma Catalyst",
-    "Colour of Lumina",
+    "Nothing",
 })
 
 DEFAULT_CONSUMABLE_AMOUNT = 5
 
 # How ofter each filer shows up in the rotation that fill the pool
 # Could add an option to modify this
-FILLER_ITEMS = CONSUMABLE_ITEMS | { "Chroma Pack" }
+#FILLER_ITEMS = CONSUMABLE_ITEMS | { "Chroma Pack" }
+FILLER_ITEMS = CONSUMABLE_ITEMS
 
 DEFAULT_FILLER_WEIGHTS = {
-    "Nothing": 100,
+    "Nothing": 2,
 }
 
 DEFAULT_FILLER_SEQUENCE = [name for name in sorted(DEFAULT_FILLER_WEIGHTS)
@@ -44,6 +41,19 @@ class GoalRequirement(Choice):
     option_any = 1
     default = 0
 
+class FillerWeights(OptionCounter):
+    """
+    How often each filler shows up when the pool needs to be filled
+    A key you remove keeps its default and a key set to 0 never shows up at all (if you don't want Colour of lumina...)
+    Allowed keys: Chroma Catalyst, Polished Chroma Catalyst, Resplendent Chroma Catalyst,
+    Grandiose Chroma Catalyst, Colour of Lumina, Chroma Pack
+    """
+    display_name = "Filler Weights"
+    valid_keys = FILLER_ITEMS
+    min = 0
+    max = 100
+    default = dict(DEFAULT_FILLER_WEIGHTS)
+
 class HydroneerStartInventory(StartInventory):
     """
     Start with these items
@@ -53,7 +63,7 @@ class HydroneerStartInventory(StartInventory):
 class HydroneerOptions(PerGameCommonOptions):
     goal: Goal
     goal_requirement: GoalRequirement
-
+    filler_weights: FillerWeights
     # AP base
     start_inventory: HydroneerStartInventory
 

@@ -29,7 +29,7 @@ def create_item_name_to_ap_id() -> dict[str, int]:
     Creates a map from item name to their AP item id
     """
     name_to_ap_id = {}
-    item_list = data.items | data.functionless_items
+    item_list = data.items
     for item_id, attributes in item_list.items():
         name_to_ap_id[attributes.name] = offset_item_value(item_id)
 

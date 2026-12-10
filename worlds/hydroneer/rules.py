@@ -10,13 +10,13 @@ FARMING_KIT = [
 ]
 
 CORESTONE_BASIC_MINING = [
-    "Drill (Corestone)",
-    "Harvester (Corestone)",
+    "Drill T3",
+    "Harvester T3",
 ]
 
 T3_MINING_ITEMS = [
-    "Drill (Corestone)",
-    "Harvester (Corestone)",
+    "Drill T3",
+    "Harvester T3",
     "Water Filter",
     "Conveyor (Straight)",
     "Logic Spanner Hurler",
@@ -24,7 +24,7 @@ T3_MINING_ITEMS = [
     "Logic Flip Hook",
     "Logic Straight Cable",
     "Logic Elbow Cable",
-    "Repair Toolkit",
+    "Repair Tool Bag",
 ]
 
 LOGIC_AUTOMATION_ITEMS = [
@@ -42,27 +42,27 @@ def has_farming_kit(state, player: int) -> bool:
 
 def has_t1_water(state, player: int) -> bool:
     return (
-        state.has_any(["Water Intake (Forged Iron)", "Water Intake (Cloutium)", "Water Intake (Corestone)"], player)
-        and state.has_any(["Pipe (Forged Iron)", "Pipe (Cloutium)", "Pipe (Corestone)"], player)
+        state.has_any(["Water Intake T1", "Water Intake T2", "Water Intake T3"], player)
+        and state.has_any(["Pipe T1", "Pipe T2", "Pipe T3"], player)
     )
 
 
 def has_t2_water(state, player: int) -> bool:
     return (
-        state.has_any(["Water Intake (Cloutium)", "Water Intake (Corestone)"], player)
-        and state.has_any(["Pipe (Cloutium)", "Pipe (Corestone)"], player)
+        state.has_any(["Water Intake T2", "Water Intake T3"], player)
+        and state.has_any(["Pipe T2", "Pipe T3"], player)
     )
 
 
 def has_t3_water(state, player: int) -> bool:
     return (
-        state.has("Water Intake (Corestone)", player)
-        and state.has("Pipe (Corestone)", player)
+        state.has("Water Intake T3", player)
+        and state.has("Pipe T3", player)
     )
 
 
 def has_repair(state, player: int) -> bool:
-    return state.has_any(["Repair Toolkit", "Spanner"], player)
+    return state.has_any(["Repair Tool Bag", "Spanner"], player)
 
 
 def has_conveyor_turn(state, player: int) -> bool:
@@ -71,7 +71,7 @@ def has_conveyor_turn(state, player: int) -> bool:
 
 def has_t1_mining(state, player: int) -> bool:
     return (
-        state.has_all(["Drill (Forged Iron)", "Harvester (Forged Iron)"], player)
+        state.has_all(["Drill T1", "Harvester T1"], player)
         and has_t1_water(state, player)
         and has_repair(state, player)
     )
@@ -79,7 +79,7 @@ def has_t1_mining(state, player: int) -> bool:
 
 def has_t2_mining(state, player: int) -> bool:
     return (
-        state.has_all(["Drill (Cloutium)", "Harvester (Cloutium)"], player)
+        state.has_all(["Drill T2", "Harvester T2"], player)
         and has_t2_water(state, player)
         and has_repair(state, player)
     )

@@ -101,6 +101,7 @@ def _init() -> None:
 def populate_data_locations() -> dict[str, HydroneerLocationData]:
     locations = {}
     locations_json = load_json_data("locations.json")
+    print(len(locations_json))
     for location in locations_json:
         location_name: str = location["name"]
         location_condition = location["condition"]
@@ -125,8 +126,10 @@ def populate_data_locations() -> dict[str, HydroneerLocationData]:
 def populate_data_items() -> dict[int, HydroneerItemData]:
     items = {}
     items_json = load_json_data("items.json")
+    functionless_items_json = load_json_data("functionless_items.json")
+    All_items_json = items_json + functionless_items_json
     item_id = 0
-    for item in items_json:
+    for item in All_items_json:
         item_name: str = item["name"]
         classification = None
         if item["progressive"] == 0:

@@ -34,7 +34,7 @@ class WebHydroneer(WebWorld):
         "English",
         "setup_en.md",
         "setup/en",
-        ["Démorck"]
+        ["Thedragon005","BellaKairi"]
     )
 
     tutorials = [setup]
@@ -84,10 +84,6 @@ class HydroneerWorld(World):
 
     def generate_early(self) -> None:
         self.consumables_amounts: dict[str, tuple[int, int]] = {}
-        for name in sorted(CONSUMABLE_ITEMS):
-            low = self.options.consumable_min.value.get(name, DEFAULT_CONSUMABLE_AMOUNT)
-            high = self.options.consumable_max.value.get(name, DEFAULT_CONSUMABLE_AMOUNT)
-            self.consumables_amounts[name] = (low, max(low, high))
 
         weights = { name: DEFAULT_FILLER_WEIGHTS[name] for name in FILLER_ITEMS }
         weights.update(self.options.filler_weights.value)
@@ -110,11 +106,11 @@ class HydroneerWorld(World):
         self.item_pool = []
 
         excluded_types = ["Journal", "Character", "Trap"]
-        if not (self.options.shopsanity and self.options.fighting_merchant): excluded_types.append("Merchant Unlock")
+        #if not (self.options.shopsanity and self.options.fighting_merchant): excluded_types.append("Merchant Unlock")
         excluded_names = []
-        if not self.options.gestral_shuffle: excluded_names.append("Lost Gestral")
-        if not self.options.shuffle_free_aim: excluded_names.append("Free Aim")
-
+        #if not self.options.gestral_shuffle: excluded_names.append("Lost Gestral")
+        #if not self.options.shuffle_free_aim: excluded_names.append("Free Aim")
+        print(len(data.items.items()))
         for item_id, item_data in data.items.items():
             if item_data.type in excluded_types or item_data.name in excluded_names:
                 continue
@@ -122,140 +118,65 @@ class HydroneerWorld(World):
             for _ in range(ITEM_AMOUNTS.get(item_data.name, 1)):
                 self.item_pool.append(self.create_item_by_id(item_id))
 
-        if self.options.char_shuffle:
-            #Create items for characters if character shuffle is on.
-            chars = ["Gustave", "Maelle", "Lune", "Sciel", "Monoco", "Verso"]
-            starting_char = self.options.starting_char.current_option_name
-            for char in chars:
-                char_item = self.create_item(char)
-                if char == starting_char:
-                    self.push_precollected(char_item)
-                else:
-                    self.item_pool.append(char_item)
-
         #Add filler to match the amount of locations
         free_locations = len(self.multiworld.get_unfilled_locations(self.player))
         remaining_items_to_generate = free_locations - len(self.item_pool)
+        print("REMAIN" + str(remaining_items_to_generate))
 
         if remaining_items_to_generate < 0:
             raise OptionError(f"Hydroneer: the item pool holds {len(self.item_pool)} items but only "
                             f"{free_locations} locations are open. Include more locations or pick a further goal"
             )
 
-        trap_chance = self.options.trap_chance
-        for i in range(0, remaining_items_to_generate):
-            if self.random.randint(1, 100) <= trap_chance:
-                #Reference trap weights when more trap types are implemented
-                item_name = "Feet Trap"
-            else:
-                item_name = self.filler_sequence[i % len(self.filler_sequence)]
-            self.item_pool.append(self.create_item(item_name))
+        #trap_chance = self.options.trap_chance
+        #for i in range(0, remaining_items_to_generate):
+        #    if self.random.randint(1, 100) <= trap_chance:
+        #        #Reference trap weights when more trap types are implemented
+        #        item_name = "Feet Trap"
+        #    else:
+        #        item_name = self.filler_sequence[i % len(self.filler_sequence)]
+        #    self.item_pool.append(self.create_item(item_name))
 
+        #Fill the pool with "Nothings" if needed
+        if remaining_items_to_generate > 0:
+            for _ in range(remaining_items_to_generate):
+                self.item_pool.append(self.create_item("Nothing"))
         self.multiworld.itempool += self.item_pool
 
     def fill_slot_data(self) -> dict[str, Any]:
         slot_data: dict[str, Any] = {
             "options": self.options.as_dict(
                 "goal", "goal_requirement",
-                "char_shuffle", "starting_char", "gestral_shuffle", "gear_scaling", "shuffle_free_aim",
-                "exclude_endgame_locations", "exclude_endless_tower", "exclude_superbosses",
+                #"char_shuffle", "starting_char", "gestral_shuffle", "gear_scaling", "shuffle_free_aim",
+                #"exclude_endgame_locations", "exclude_endless_tower", "exclude_superbosses",
 
                 # Chroma
-                "chroma_pack_type", "min_chroma_pack", "max_chroma_pack",
+                #"chroma_pack_type", "min_chroma_pack", "max_chroma_pack",
 
                 # SHOP
-                "shopsanity", "location_per_shop", "extra_location_per_shop", "show_shop_items", "create_hint",
-                "create_hint_extra"
+                #"shopsanity", "location_per_shop", "extra_location_per_shop", "show_shop_items", "create_hint",
+                #"create_hint_extra"
             ),
 
-            "totals": {
-                "pictos": len(self.item_name_groups["Picto"]),
-                "weapons": len(self.item_name_groups["Weapon"]),
-            },
+            #"totals": {
+            #    "pictos": len(self.item_name_groups["Picto"]),
+            #    "weapons": len(self.item_name_groups["Weapon"]),
+            #},
         }
 
-        if self.options.chroma_pack_type == ChromaPackType.option_random_fixed_range:
-            slot_data["chroma"] = self.random.randint(self.options.min_chroma_pack.value,
-                                                      self.options.max_chroma_pack.value)
+        #if self.options.chroma_pack_type == ChromaPackType.option_random_fixed_range:
+        #    slot_data["chroma"] = self.random.randint(self.options.min_chroma_pack.value,
+        #                                              self.options.max_chroma_pack.value)
 
-        slot_data["consumables"] = self.consumable_slot_data()
-        slot_data["max_gear_level"] = self.max_gear_level()
-        slot_data["exclusion_level"] = self.highest_location_level
-        slot_data.update(self.gear_scaling_slot_data())
+        #slot_data["consumables"] = self.consumable_slot_data()
+        #slot_data["max_gear_level"] = self.max_gear_level()
+        #slot_data["exclusion_level"] = self.highest_location_level
+        #slot_data.update(self.gear_scaling_slot_data())
 
-        if self.options.shopsanity:
-            slot_data["shops"] = self.shop_slot_data()
+        #if self.options.shopsanity:
+        #    slot_data["shops"] = self.shop_slot_data()
 
         return slot_data
-
-
-    def max_gear_level(self) -> int:
-        """
-        Return the maximum gear level for this slot based on settings
-        """
-        if self.options.max_equip_level == MaxEquipLevel.option_custom:
-            return self.options.custom_max_equip_level.value
-
-        return self.highest_location_level
-
-    def gear_scaling_slot_data(self) -> dict[str, list[int]]:
-        """
-        Picto and weapon ids in the order the client should scale them
-        """
-        match self.options.gear_scaling:
-            case GearScaling.option_sphere_placement:
-                pictos: list[int] = []
-                weapons: list[int] = []
-                for location in self.sphere_ordered_locations():
-                    item = location.item
-                    if item.player != self.player:
-                        continue
-                    if item.name in self.item_name_groups["Picto"]:
-                        pictos.append(item.code)
-                    elif item.name in self.item_name_groups["Weapon"]:
-                        weapons.append(item.code)
-
-                return {"pictos": pictos, "weapons": weapons}
-
-            case GearScaling.option_balanced_random:
-                # shuffling straight from it makes the seed unreproducible, need to sort them before
-                pictos = sorted(self.item_name_to_id[name] for name in self.item_name_groups["Picto"])
-                weapons = sorted(self.item_name_to_id[name] for name in self.item_name_groups["Weapon"])
-                self.random.shuffle(pictos)
-                self.random.shuffle(weapons)
-
-                return {"pictos": pictos, "weapons": weapons}
-
-        return {}
-
-    def shop_slot_data(self) -> dict[str, dict[str, list[int]]]:
-        shops: dict[str, dict[str, list[int]]] = {}
-        low = self.options.min_price_shop.value
-        high = self.options.max_price_shop.value
-
-        for shop_name, shop in data.shops.items():
-            extra_slots = self.options.extra_location_per_shop.value if shop.has_fight else 0
-            shops[shop_name] = {
-                "prices": [self.random.randint(low, high) for _ in range(self.options.location_per_shop.value)],
-                "extra_prices": [self.random.randint(low, high) for _ in range(extra_slots)],
-            }
-
-        return shops
-
-    def consumable_slot_data(self) -> dict[str, list[int]]:
-        """
-        How much each consumable gives, as a [min, max] the client rolls inside
-        A fixed roll is just min == max so the client does the same thing regardless the option
-        """
-        amounts = {}
-        for name, (low, high) in self.consumables_amounts.items():
-            if self.options.consumable_roll_type == ConsumableRollType.option_random_fixed_range:
-                rolled = self.random.randint(low, high)
-                amounts[name] = [rolled, rolled]
-            else:
-                amounts[name] = [low, high]
-
-        return amounts
 
     def create_item(self, name: str) -> HydroneerItem:
         return self.create_item_by_id(reverse_offset_item_value(self.item_name_to_id[name]))
@@ -277,4 +198,4 @@ class HydroneerWorld(World):
         create_locations(self, regions)
 
     def set_rules(self):
-        set_rules(self)
+        set_rules(self,self.player)

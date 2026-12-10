@@ -90,8 +90,7 @@ def create_locations(world: "HydroneerWorld", regions: dict[str, Region]) -> Non
     excluded_locations = [
         "Manor: From Stone Wave Cliffs - In the wardrobe",
     ]
-
-    exclusion_level = world.highest_location_level
+    #exclusion_level = world.highest_location_level
     for region_name, region in regions.items():
         if region_name == "Menu": continue
 
@@ -99,7 +98,7 @@ def create_locations(world: "HydroneerWorld", regions: dict[str, Region]) -> Non
         region_data = data.regions[region_name]
 
         for location_name in region_data.locations:
-
+            print(location_name)
             location_data = data.locations[location_name]
 
             loc_id = world.location_name_to_id[location_data.name]
