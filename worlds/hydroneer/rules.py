@@ -1,12 +1,15 @@
 from worlds.generic.Rules import add_rule
+from worlds.hydroneer import GOAL_REGIONS
+from worlds.hydroneer.options import GoalRequirement
 
 FARMING_KIT = [
     "Empty Soup Bowl",
     "Trowel",
-    "Carrot Seeds",
-    "Tomato Seeds",
+    "Carrot Seed",
+    "Tomato Seed",
     "Stove",
     "Cooking Pot",
+    "Cooking Knife",
 ]
 
 CORESTONE_BASIC_MINING = [
@@ -17,7 +20,7 @@ CORESTONE_BASIC_MINING = [
 T3_MINING_ITEMS = [
     "Drill T3",
     "Harvester T3",
-    "Water Filter",
+    "Water Filter Hook",
     "Conveyor (Straight)",
     "Logic Spanner Hurler",
     "Logic Durability Reader",
@@ -39,25 +42,55 @@ LOGIC_AUTOMATION_ITEMS = [
 def has_farming_kit(state, player: int) -> bool:
     return state.has_all(FARMING_KIT, player)
 
+def has_fishing_rod(state, player: int) -> bool:
+    return state.has("Fishing Rod", player)
+
+def has_t1_pipes(state, player: int) -> bool:
+    return (
+        state.has_any(["Elbow Pipe T1", "Straight Pipe T1", "T Pipe T1"], player)
+    )
+
+def has_t2_pipes(state, player: int) -> bool:
+    return (
+        state.has_any(["Elbow Pipe T2", "Straight Pipe T2", "T Pipe T2"], player)
+    )
+
+def has_t3_pipes(state, player: int) -> bool:
+    return (
+        state.has_any(["Elbow Pipe T3", "Straight Pipe T3", "T Pipe T3"], player)
+    )
 
 def has_t1_water(state, player: int) -> bool:
     return (
-        state.has_any(["Water Intake T1", "Water Intake T2", "Water Intake T3"], player)
-        and state.has_any(["Pipe T1", "Pipe T2", "Pipe T3"], player)
+        state.has_any(["Pipe Intake T1", "Pipe Intake T2", "Pipe Intake T3"], player)
+        and (has_t1_pipes(state, player) or has_t2_pipes(state, player) or has_t3_pipes(state, player))
     )
 
+def has_conveyor_straight(state, player: int) -> bool:
+    return (
+        state.has("Conveyor (Straight)",player)
+    )
+
+def has_automated_farming(state, player: int) -> bool:
+    return (
+        has_farming_kit(state, player)
+        and has_t1_water(state, player)
+        and has_conveyor_straight(state, player)
+        and has_conveyor_turn(state, player)
+        and state.has_any(LOGIC_AUTOMATION_ITEMS, player)
+    )
 
 def has_t2_water(state, player: int) -> bool:
     return (
-        state.has_any(["Water Intake T2", "Water Intake T3"], player)
-        and state.has_any(["Pipe T2", "Pipe T3"], player)
+        state.has_any(["Pipe Intake T2", "Pipe Intake T3"], player)
+        and (has_t2_pipes(state, player) or has_t3_pipes(state, player))
     )
 
 
 def has_t3_water(state, player: int) -> bool:
     return (
-        state.has("Water Intake T3", player)
-        and state.has("Pipe T3", player)
+        state.has("Pipe Intake T3", player)
+        and (has_t3_pipes(state, player))
     )
 
 
@@ -101,13 +134,6 @@ def has_corestone_drill_and_t3_water(state, player: int) -> bool:
     )
 
 
-def has_automated_farming(state, player: int) -> bool:
-    return (
-        has_farming_kit(state, player)
-        and has_t1_water(state, player)
-        and has_conveyor_turn(state, player)
-        and state.has_any(LOGIC_AUTOMATION_ITEMS, player)
-    )
 
 
 def has_smelting_or_t1(state, player: int) -> bool:
@@ -123,12 +149,15 @@ def apply_rule_group(world, player: int, location_names: list[str], predicate) -
 
 
 def build_resource_groups() -> dict[str, list[str]]:
+    # All resources share the same achievement steps: 1-30 inclusive, then every 10 from 40 to 1000.
+    steps = list(range(1, 31)) + list(range(40, 1001, 10))
+
     resources = [
         ("Iron", "Harvest", [(1, 100, "manual"), (101, 450, "t1"), (451, 750, "t2"), (751, 1000, "t3")]),
         ("Gold", "Harvest", [(1, 80, "manual"), (81, 400, "t1"), (401, 700, "t2"), (701, 1000, "t3")]),
         ("Shard", "Harvest", [(1, 25, "manual"), (26, 200, "t1"), (201, 600, "t2"), (601, 1000, "t3")]),
         ("Corestone", "Harvest", [(1, 400, "t2"), (401, 1000, "t3")]),
-        ("Cloutium", "Harvest", [(1, 5, "manual"), (6, 100, "t1"), (101, 500, "t2"), (501, 1000, "t3")]),
+        ("Cloutium", "Harvest", [(1, 100, "t1"), (101, 500, "t2"), (501, 1000, "t3")]),
         ("Emerald", "Cut", [(1, 15, "manual"), (16, 150, "t1"), (151, 550, "t2"), (551, 1000, "t3")]),
         ("Sapphire", "Cut", [(1, 10, "manual"), (11, 100, "t1"), (101, 500, "t2"), (501, 1000, "t3")]),
         ("Ruby", "Cut", [(1, 40, "t1"), (41, 350, "t2"), (351, 1000, "t3")]),
@@ -137,7 +166,7 @@ def build_resource_groups() -> dict[str, list[str]]:
 
     groups: dict[str, list[str]] = {"t1": [], "t2": [], "t3": []}
     for res_name, action, ranges in resources:
-        for step in range(10, 1001, 10):
+        for step in steps:
             tier = "manual"
             for start, end, t in ranges:
                 if start <= step <= end:
@@ -202,6 +231,20 @@ def build_guild_quest_groups() -> dict[str, list[str]]:
 
 
 def set_rules(world, player: int) -> None:
+    player = world.player
+    mw = world.multiworld
+
+    goal_regions = [GOAL_REGIONS[name] for name in sorted(world.options.goal.value)]
+
+    if world.options.goal_requirement == GoalRequirement.option_all:
+        mw.completion_condition[player] = (
+            lambda state: all(state.can_reach_region(region, player) for region in goal_regions)
+        )
+    else:
+        mw.completion_condition[player] = (
+            lambda state: any(state.can_reach_region(region, player) for region in goal_regions)
+        )
+
     res_groups = build_resource_groups()
     craft_groups = build_crafting_groups()
     guild_groups = build_guild_quest_groups()
@@ -231,8 +274,11 @@ def set_rules(world, player: int) -> None:
         # 4. King's Quests
         (["Stage 2: The Royal Stew"], has_automated_farming),
         (["Stage 3: The Ceremonial Sword"], has_t2_mining),
+        (["Stage 4: The Royal Catch"], has_fishing_rod),
         (["Stage 5: The Cloutium Ring"], has_corestone_drill_and_t3_water),
     ]
 
     for locations, predicate in rule_groups:
+        print(f"Location: {locations}")
+        print(f"Rules: {predicate}")
         apply_rule_group(world, player, locations, predicate)

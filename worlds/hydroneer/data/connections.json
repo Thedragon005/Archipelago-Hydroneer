@@ -22,38 +22,48 @@
   {
     "from": "Menu",
     "to": "King's Quest - Entrance",
-    "condition": {}
+    "condition": {
+      "Drill T1": 1,
+      "Harvester T1": 1,
+      "Pipe Intake T1": 1,
+      "Elbow Pipe T1": 1,
+      "Repair Tool Bag": 1
+    }
   },
   {
     "from": "King's Quest - Entrance",
     "to": "King's Quest - First Floor",
     "condition": {
-      "Crucible": 1,
-      "Casting Mold": 1,
-      "Anvil": 1,
-      "Blacksmithing Hammer": 1,
-      "Scale": 1
+      "Empty Soup Bowl": 1,
+      "Trowel": 1,
+      "Carrot Seed": 1,
+      "Tomato Seed": 1,
+      "Stove": 1,
+      "Cooking Pot": 1,
+      "Cooking Knife": 1,
+      "Pipe Intake T1": 1,
+      "Elbow Pipe T1": 1,
+      "Conveyor (Straight)": 1,
+      "Conveyor (Left)": 1,
+      "Logic Counter": 1
     }
   },
   {
     "from": "King's Quest - First Floor",
     "to": "King's Quest - Stairs",
     "condition": {
-      "Veggies Dicer Hook": 1,
-      "Conveyor (Straight)": 1,
-      "Cooking Pot": 1,
-      "Empty Soup Bowl": 1,
-      "Plant Pot": 1,
-      "Seed Box": 1,
-      "Drill (Cloutium)": 1,
-      "Harvester (Cloutium)": 1
+      "Fishing Rod": 1
     }
   },
   {
     "from": "King's Quest - Stairs",
     "to": "King's Quest - Top Floor",
     "condition": {
-      "Fishing Pole Tier 6": 1
+      "Drill T3": 1,
+      "Harvester T3": 1,
+      "Pipe Intake T3": 1,
+      "Elbow Pipe T3": 1,
+      "Repair Tool Bag": 1
     }
   }
 ]

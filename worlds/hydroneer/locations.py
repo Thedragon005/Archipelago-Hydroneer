@@ -98,7 +98,6 @@ def create_locations(world: "HydroneerWorld", regions: dict[str, Region]) -> Non
         region_data = data.regions[region_name]
 
         for location_name in region_data.locations:
-            print(location_name)
             location_data = data.locations[location_name]
 
             loc_id = world.location_name_to_id[location_data.name]
