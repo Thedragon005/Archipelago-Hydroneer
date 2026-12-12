@@ -127,7 +127,8 @@ def populate_data_items() -> dict[int, HydroneerItemData]:
     items = {}
     items_json = load_json_data("items.json")
     functionless_items_json = load_json_data("functionless_items.json")
-    All_items_json = items_json + functionless_items_json
+    vehicle_store_items = load_json_data("vehicle_store.json")
+    All_items_json = items_json + functionless_items_json + vehicle_store_items
     item_id = 0
     for item in All_items_json:
         item_name: str = item["name"]
