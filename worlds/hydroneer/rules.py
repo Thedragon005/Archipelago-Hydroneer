@@ -147,6 +147,16 @@ def apply_rule_group(world, player: int, location_names: list[str], predicate) -
     for loc_name in location_names:
         add_rule(world.get_location(loc_name), lambda state, pred=predicate: pred(state, player))
 
+def append_connection_rule(world, player: int, from_name: str, to_name: str, rule) -> None:
+    """AND a new rule onto an existing entrance's access_rule."""
+    region = world.get_region(from_name)
+    for entrance in region.exits:
+        if entrance.connected_region and entrance.connected_region.name == to_name:
+            old_rule = entrance.access_rule
+            entrance.access_rule = lambda state, old=old_rule, new=rule: old(state) and new(state)
+            return
+    # Fallback if the entrance somehow doesn't exist yet
+    region.connect(world.get_region(to_name), rule=rule)
 
 def build_resource_groups() -> dict[str, list[str]]:
     # All resources share the same achievement steps: 1-30 inclusive, then every 10 from 40 to 1000.
@@ -277,6 +287,23 @@ def set_rules(world, player: int) -> None:
         (["Stage 4: The Royal Catch"], has_fishing_rod),
         (["Stage 5: The Cloutium Ring"], has_corestone_drill_and_t3_water),
     ]
+
+    # Region rules
+    append_connection_rule(world, player,
+                           "Menu", "King's Quest - Entrance",
+                           lambda state: has_t1_mining(state, player))
+
+    append_connection_rule(world, player,
+                           "King's Quest - Entrance", "King's Quest - First Floor",
+                           lambda state: has_automated_farming(state, player))
+
+    append_connection_rule(world, player,
+                           "King's Quest - First Floor", "King's Quest - Stairs",
+                           lambda state: has_fishing_rod(state, player))
+
+    append_connection_rule(world, player,
+                           "King's Quest - Stairs", "King's Quest - Top Floor",
+                           lambda state: has_corestone_drill_and_t3_water(state, player))
 
     for locations, predicate in rule_groups:
         print(f"Location: {locations}")
