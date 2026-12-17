@@ -295,7 +295,7 @@ def set_rules(world, player: int) -> None:
 
     append_connection_rule(world, player,
                            "King's Quest - Entrance", "King's Quest - First Floor",
-                           lambda state: has_automated_farming(state, player))
+                           lambda state: has_automated_farming(state, player) and has_t2_mining(state, player))
 
     append_connection_rule(world, player,
                            "King's Quest - First Floor", "King's Quest - Stairs",
